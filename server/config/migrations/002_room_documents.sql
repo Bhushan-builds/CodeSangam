@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS room_documents (
+  room_id UUID PRIMARY KEY REFERENCES rooms(id) ON DELETE CASCADE,
+  yjs_state BYTEA NOT NULL,
+  plain_text TEXT NOT NULL DEFAULT '',
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);

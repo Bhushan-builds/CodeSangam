@@ -1,0 +1,46 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: codesangam-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: codesangam
+      POSTGRES_PASSWORD: change_me_local_only
+      POSTGRES_DB: codesangam
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - codesangam_pgdata:/var/lib/postgresql/data
+    networks:
+      - db_net
+
+  piston:
+    image: ghcr.io/engineer-man/piston:latest
+    container_name: codesangam-piston
+    restart: unless-stopped
+    privileged: true
+    ports:
+      - "127.0.0.1:2000:2000"
+    environment:
+      PISTON_RUN_TIMEOUT: 3000
+      PISTON_COMPILE_TIMEOUT: 10000
+      PISTON_RUN_MEMORY_LIMIT: 134217728
+      PISTON_COMPILE_MEMORY_LIMIT: 268435456
+      PISTON_OUTPUT_MAX_SIZE: 16384
+      PISTON_MAX_PROCESS_COUNT: 16
+      PISTON_MAX_FILE_SIZE: 65536
+      PISTON_MAX_FILES: 4
+    volumes:
+      - codesangam_piston:/piston/packages
+    networks:
+      - sandbox_net
+
+volumes:
+  codesangam_pgdata:
+  codesangam_piston:
+
+networks:
+  db_net:
+    driver: bridge
+  sandbox_net:
+    driver: bridge
